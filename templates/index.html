@@ -1,0 +1,443 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>HealthChat - AI Healthcare Assistant</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f3f8f8;
+            color: #263746;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+
+        .sidebar {
+            width: 260px;
+            background: #123c46;
+            color: white;
+            padding: 25px 18px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 35px;
+            color: #35d5bd;
+        }
+
+        .brand small {
+            display: block;
+            color: white;
+            font-size: 12px;
+            margin-top: 6px;
+        }
+
+        .new-chat {
+            padding: 13px;
+            background: #20b9a7;
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .new-chat:hover {
+            background: #159b8c;
+        }
+
+        .sidebar h4 {
+            margin-top: 35px;
+            color: #a9d9d5;
+        }
+
+        .sidebar p {
+            padding: 13px 5px;
+            font-size: 14px;
+            color: #e0eeee;
+        }
+
+        .sidebar-bottom {
+            margin-top: auto;
+            color: #c4dddd;
+            font-size: 12px;
+            line-height: 2;
+        }
+
+        /* Main */
+
+        .main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .header {
+            background: white;
+            padding: 20px 30px;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h3 {
+            color: #174b53;
+        }
+
+        .online {
+            color: #16a58c;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .clear-btn {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .clear-btn:hover {
+            background: #f0f8f7;
+        }
+
+        /* Chat area */
+
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px 8%;
+        }
+
+        .welcome {
+            text-align: center;
+            max-width: 650px;
+            margin: 10vh auto 0;
+        }
+
+        .welcome-icon {
+            font-size: 55px;
+            color: #16ae9a;
+            margin-bottom: 20px;
+        }
+
+        .welcome h1 {
+            color: #174b53;
+            margin-bottom: 15px;
+            font-size: 28px;
+        }
+
+        .welcome p {
+            color: #71838b;
+            line-height: 1.6;
+        }
+
+        .suggestions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 35px;
+        }
+
+        .suggestions button {
+            padding: 18px;
+            background: white;
+            border: 1px solid #dce9e9;
+            border-radius: 10px;
+            cursor: pointer;
+            color: #365b62;
+            font-size: 14px;
+        }
+
+        .suggestions button:hover {
+            background: #e9f9f6;
+            border-color: #20b9a7;
+        }
+
+        /* Messages */
+
+        .message {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 22px;
+            align-items: flex-start;
+        }
+
+        .avatar {
+            min-width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            background: #d9f5ef;
+            color: #087f72;
+            font-weight: bold;
+        }
+
+        .message-content {
+            max-width: 85%;
+            padding: 15px 18px;
+            border-radius: 12px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+        }
+
+        .user-message {
+            justify-content: flex-end;
+        }
+
+        .user-message .message-content {
+            background: #dff5ef;
+            color: #204a47;
+        }
+
+        .bot-message .message-content {
+            background: white;
+            border: 1px solid #e1ebeb;
+            color: #344d54;
+        }
+
+        /* Input */
+
+        .input-section {
+            background: white;
+            padding: 18px 8% 12px;
+            border-top: 1px solid #ddd;
+        }
+
+        #chatForm {
+            display: flex;
+            gap: 10px;
+            padding: 10px;
+            border: 1px solid #d9e7e7;
+            border-radius: 12px;
+        }
+
+        #userInput {
+            flex: 1;
+            resize: none;
+            border: none;
+            outline: none;
+            font-size: 15px;
+            padding: 12px;
+            font-family: Arial, sans-serif;
+            max-height: 130px;
+        }
+
+        #sendButton {
+            width: 45px;
+            height: 45px;
+            border: none;
+            background: #18ae9b;
+            color: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 21px;
+        }
+
+        #sendButton:hover {
+            background: #128d80;
+        }
+
+        #sendButton:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .disclaimer {
+            text-align: center;
+            font-size: 11px;
+            color: #87999e;
+            margin-top: 12px;
+        }
+
+        .typing {
+            color: #84999b;
+            margin: 10px 50px;
+            font-size: 13px;
+        }
+
+        /* Mobile responsive */
+
+        @media(max-width: 700px) {
+            .sidebar {
+                display: none;
+            }
+
+            .chat-area {
+                padding: 20px 15px;
+            }
+
+            .input-section {
+                padding: 12px;
+            }
+
+            .suggestions {
+                grid-template-columns: 1fr;
+            }
+
+            .welcome h1 {
+                font-size: 23px;
+            }
+
+            .message-content {
+                max-width: 90%;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            ✚ HealthChat
+            <small>AI Healthcare Assistant</small>
+        </div>
+
+        <button class="new-chat" onclick="newChat()">
+            + New Chat
+        </button>
+
+        <h4>Explore HealthChat</h4>
+
+        <p>🩺 Symptom Checker</p>
+        <p>💊 Medicine Information</p>
+        <p>🧬 Disease Information</p>
+        <p>🥗 Health and Nutrition</p>
+        <p>❤️ Healthy Lifestyle</p>
+
+        <div class="sidebar-bottom">
+            AI Healthcare Assistant
+            <br>
+            For educational purposes
+        </div>
+
+    </aside>
+
+
+    <!-- Main Content -->
+
+    <main class="main">
+
+        <header class="header">
+
+            <div>
+                <h3>HealthChat AI</h3>
+                <div class="online">● Online Assistant</div>
+            </div>
+
+            <button class="clear-btn" onclick="clearChat()">
+                Clear Chat
+            </button>
+
+        </header>
+
+
+        <!-- Chat Section -->
+
+        <section class="chat-area" id="chatArea">
+
+            <div class="welcome" id="welcome">
+
+                <div class="welcome-icon">✚</div>
+
+                <h1>Hello! Welcome to HealthChat</h1>
+
+                <p>
+                    Your AI healthcare information assistant.
+                    Ask questions about symptoms, diseases,
+                    medicines and healthy lifestyle.
+                </p>
+
+                <div class="suggestions">
+
+                    <button onclick="sendSuggestion('What are the common symptoms of diabetes?')">
+                        🩺 Diabetes Symptoms
+                    </button>
+
+                    <button onclick="sendSuggestion('What causes fever and headache?')">
+                        🌡️ Fever and Headache
+                    </button>
+
+                    <button onclick="sendSuggestion('Give me healthy diet tips.')">
+                        🥗 Healthy Diet Tips
+                    </button>
+
+                    <button onclick="sendSuggestion('Explain common cold and prevention.')">
+                        💊 Common Cold
+                    </button>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Input Section -->
+
+        <div class="input-section">
+
+            <form id="chatForm">
+
+                <textarea
+                    id="userInput"
+                    placeholder="Ask your healthcare question..."
+                    rows="1"
+                    required
+                ></textarea>
+
+                <button type="submit" id="sendButton">
+                    ➤
+                </button>
+
+            </form>
+
+            <p class="disclaimer">
+                HealthChat may make mistakes. It does not diagnose
+                diseases or prescribe treatment. Consult a qualified doctor.
+            </p>
+
+        </div>
+
+    </main>
+
+</div>
+
+
+<!-- JavaScript -->
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>
